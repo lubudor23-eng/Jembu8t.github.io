@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>💀 DDoS TEST HUB 💀</title>
+    <style>
+        body {
+            background: #0a0a0a;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            text-align: center;
+        }
+        h1 {
+            color: #ff0000;
+            text-shadow: 0 0 15px #ff0000;
+            font-size: 3em;
+            margin: 30px 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(0, 30, 0, 0.3);
+            border: 2px solid #00ff00;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.2);
+        }
+        .endpoint {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid #ff0000;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            text-align: left;
+        }
+        .url-box {
+            background: #111;
+            color: #00ffff;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        .btn {
+            background: linear-gradient(45deg, #ff0000, #ff5500);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 10px;
+            font-size: 1.2em;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            background: linear-gradient(45deg, #ff5500, #ff0000);
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+        .status {
+            font-size: 1.5em;
+            margin: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        .online { color: #00ff00; border: 2px solid #00ff00; }
+        .offline { color: #ff0000; border: 2px solid #ff0000; }
+        .counter {
+            font-size: 4em;
+            color: #ffff00;
+            text-shadow: 0 0 10px #ffff00;
+            margin: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>☠️ GITHUB PAGES DDoS TEST ☠️</h1>
+        
+        <div class="status online">
+            🟢 SERVER STATUS: ONLINE
+        </div>
+        
+        <div class="counter" id="counter">0</div>
+        <p>Request Count</p>
+        
+        <div class="endpoint">
+            <h2>🎯 TARGET URL</h2>
+            <div class="url-box" id="targetUrl"></div>
+            <p>HTTPS otomatis dari GitHub</p>
+        </div>
+        
+        <div class="endpoint">
+            <h2>💣 TEST BUTTONS</h2>
+            <button class="btn" onclick="startLoadTest()">START LOAD TEST</button>
+            <button class="btn" onclick="startRequestSpam()">SPAM REQUESTS</button>
+            <button class="btn" onclick="startCpuAttack()">CPU ATTACK</button>
+            <button class="btn" onclick="stopAll()">STOP ALL</button>
+        </div>
+        
+        <div class="endpoint">
+            <h2>📊 MONITORING</h2>
+            <div id="log"></div>
+        </div>
+    </div>
+    
+    <script>
+        const baseUrl = window.location.origin;
+        document.getElementById('targetUrl').textContent = baseUrl;
+        
+        let requestCount = 0;
+        let activeIntervals = [];
+        const log = document.getElementById('log');
+        
+        function logMsg(msg) {
+            const time = new Date().toLocaleTimeString();
+            log.innerHTML = `[${time}] ${msg}<br>` + log.innerHTML;
+        }
+        
+        function updateCounter() {
+            document.getElementById('counter').textContent = requestCount;
+        }
+        
+        // CPU intensive task
+        function heavyCalculation() {
+            let result = 0;
+            for(let i = 0; i < 5000000; i++) {
+                result += Math.sqrt(Math.sin(Math.random()) * Math.cos(Math.random()));
+            }
+            return result;
+        }
+        
+        // Simulate requests
+        function makeRequest() {
+            const start = Date.now();
+            fetch(`${baseUrl}?t=${Date.now()}&r=${Math.random()}`)
+                .then(() => {
+                    requestCount++;
+                    updateCounter();
+                    const time = Date.now() - start;
+                    if(time > 1000) {
+                        logMsg(`⚠️ Slow response: ${time}ms`);
+                    }
+                })
+                .catch(() => {
+                    logMsg("❌ Request failed");
+                });
+        }
+        
+        // Test functions
+        function startLoadTest() {
+            logMsg("🚀 Starting load test...");
+            const interval = setInterval(() => {
+                makeRequest();
+                heavyCalculation(); // Add CPU load
+            }, 100);
+            activeIntervals.push(interval);
+        }
+        
+        function startRequestSpam() {
+            logMsg("💣 Spamming requests...");
+            for(let i = 0; i < 50; i++) {
+                const interval = setInterval(makeRequest, 200);
+                activeIntervals.push(interval);
+            }
+        }
+        
+        function startCpuAttack() {
+            logMsg("🔥 Starting CPU attack...");
+            const interval = setInterval(() => {
+                heavyCalculation();
+                requestCount++;
+                updateCounter();
+            }, 10);
+            activeIntervals.push(interval);
+        }
+        
+        function stopAll() {
+            activeIntervals.forEach(clearInterval);
+            activeIntervals = [];
+            logMsg("⏹️ All tests stopped");
+        }
+        
+        // Auto-test
+        setTimeout(() => {
+            logMsg("✅ GitHub Pages ready for testing");
+            logMsg(`🔗 Target: ${baseUrl}`);
+        }, 1000);
+        
+        // Keep counter updating
+        setInterval(updateCounter, 100);
+    </script>
+    
+    <div style="margin-top: 50px; color: #666; font-size: 12px;">
+        <p>💀 Hosted on GitHub Pages | Auto HTTPS | DDoS Protected</p>
+        <p>⚠️ For educational purposes only | Test responsibly</p>
+    </div>
+</body>
+</html>
